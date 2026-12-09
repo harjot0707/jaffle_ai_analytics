@@ -1,0 +1,6 @@
+# MCP server (v2 API — v1 breaks this code)
+mcp>=2,<3
+# dbt + duckdb adapter
+dbt-duckdb==1.11.1
+# MetricFlow CLI (mf) — provides the semantic layer
+dbt-metricflow==0.16.0
