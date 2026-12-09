@@ -1,0 +1,8 @@
+jaffle_ai_analytics:
+  outputs:
+    duckdb:
+      type: duckdb
+      path: './jaffle_ai_analytics.duckdb'
+      schema: main
+      threads: 4
+  target: duckdb
