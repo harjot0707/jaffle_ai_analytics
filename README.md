@@ -1,5 +1,7 @@
 # jaffle_ai_analytics
 
+![Data pipeline architecture](docs/architecture.svg)
+
 A dbt analytics project whose metrics are **governed in a semantic layer** and exposed to AI agents over the **Model Context Protocol (MCP)**.
 
 Ask Claude Code *"what was revenue by month?"* and it calls the MCP server, which queries the semantic layer — returning the governed number, not an ad-hoc SQL result.
