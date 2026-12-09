@@ -1,0 +1,43 @@
+# models/marts/fct_orders.yml
+models:
+  - name: fct_orders
+    description: One row per order, with the payment total.
+    semantic_model:
+      enabled: true
+    agg_time_dimension: order_date
+    columns:
+      - name: order_id
+        entity:
+          type: primary
+          name: order
+      - name: customer_id
+        entity:
+          type: foreign
+          name: customer
+      - name: order_date
+        granularity: day
+        dimension:
+          type: time
+      - name: status
+        dimension:
+          type: categorical
+    metrics:
+      - name: revenue
+        label: Revenue
+        type: simple
+        agg: sum
+        expr: order_total
+        join_to_timespine: true
+        fill_nulls_with: 0
+      - name: order_count
+        label: Orders
+        type: simple
+        agg: count
+        expr: 1
+        join_to_timespine: true
+        fill_nulls_with: 0
+      - name: average_order_value
+        label: Average order value
+        type: simple
+        agg: average
+        expr: order_total

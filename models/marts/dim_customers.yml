@@ -1,0 +1,17 @@
+# models/marts/dim_customers.yml
+models:
+  - name: dim_customers
+    description: One row per customer.
+    semantic_model:
+      enabled: true
+    columns:
+      - name: customer_id
+        entity:
+          type: primary
+          name: customer
+      - name: first_name
+        dimension:
+          type: categorical
+      - name: last_name
+        dimension:
+          type: categorical
