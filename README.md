@@ -1,6 +1,6 @@
 # jaffle_ai_analytics
 
-![Data pipeline architecture](docs/architecture.svg)
+![Data pipeline architecture](docs/architecture.png)
 
 A dbt analytics project whose metrics are **governed in a semantic layer** and exposed to AI agents over the **Model Context Protocol (MCP)**.
 
