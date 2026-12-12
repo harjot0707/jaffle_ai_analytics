@@ -1,6 +1,6 @@
 # jaffle_ai_analytics
 
-![Data pipeline architecture](docs/architecture.png)
+![Analytics architecture](docs/architecture.png)
 
 A dbt analytics project whose metrics are **governed in a semantic layer** and exposed to AI agents over the **Model Context Protocol (MCP)**.
 
@@ -16,23 +16,27 @@ Ask Claude Code *"what was revenue by month?"* and it calls the MCP server, whic
 
 ## Demo
 
-(.venv) hs@Mac-mini jaffle_ai_analytics % .venv/bin/mf query --metrics revenue
-✔ Success 🦄 - query completed after 0.03 seconds
-  revenue
----------
-   167200
-
 The differentiator in action — no setup required to *see* it work.
 
 ### 1. The governed number
 
 ```bash
 .venv/bin/mf query --metrics revenue
+```
 
+```text
+✔ Success 🦄 - query completed after 0.03 seconds
+  revenue
+---------
+   167200
+```
 
-"What was revenue by month?
+### 2. Claude Code querying the MCP server
 
-  Thought for 7s, called metricflow 2 times
+Asked *"What was revenue by month?"* from the repo root:
+
+```text
+Thought for 7s, called metricflow 2 times
 
 Revenue by month (from the revenue metric in the dbt semantic layer):
 
@@ -51,15 +55,9 @@ Revenue by month (from the revenue metric in the dbt semantic layer):
 └───────────────────┴─────────────┘
 
 Total (Jan–Apr): 167,200
+```
 
-
-**To capture the transcript**, run this from the repo root:
-
-```bash
-claude
-
-
-
+Notice Claude never writes SQL: it calls `list_metrics`, then `query_metric`, and receives the number the semantic layer computed — the same 167,200 proven below.
 
 ## Architecture
 
@@ -89,6 +87,12 @@ Raw CSVs → dbt models → semantic layer → MCP server → AI agent
 49,600 + 41,500 + 62,200 + 13,900 = **167,200**
 
 ...the exact total. The definition can't drift, no matter who asks or how it's sliced.
+
+
+## Production path
+
+This runs manually because there is nothing to schedule — the whole pipeline is three deterministic commands. In production, the `dbt seed`/`dbt run` steps would become a scheduled job (dbt Cloud, or an Airflow DAG running `dbt run`), and the MCP server would run as a persistent service rather than a stdio process. Kept manual here deliberately: a reviewer should be able to run it in seconds, and nothing about the demo requires a scheduler.
+
 
 ## Setup
 
