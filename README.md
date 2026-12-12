@@ -6,6 +6,61 @@ A dbt analytics project whose metrics are **governed in a semantic layer** and e
 
 Ask Claude Code *"what was revenue by month?"* and it calls the MCP server, which queries the semantic layer — returning the governed number, not an ad-hoc SQL result.
 
+## Design decisions
+
+| Decision | Alternatives | Choice | Why |
+|---|---|---|---|
+| Warehouse | Snowflake · BigQuery · Postgres | **DuckDB** | Embedded, single-file OLAP database — no server, no cloud account, nothing to provision. A reviewer clones and it runs in milliseconds. The trade-off (not a production multi-user warehouse) is deliberate: reviewer convenience beats production realism in a demo. |
+| Commit `profiles.yml`? | Gitignore it (the norm) | **Commit it** | `profiles.yml` is normally gitignored because it holds warehouse credentials. DuckDB needs none, so the file contains zero secrets — committing it makes the project zero-config to run. Safe *only* because there's nothing to leak; flag it the moment this ever points at a real warehouse. |
+| Agent protocol | Raw SQL · bespoke REST API | **MCP** | Exposing metrics as MCP tools lets any MCP client — Claude Code, Claude Desktop — query *governed* metrics over a standard interface. Raw SQL drifts; a bespoke API is one-off glue. MCP shows you understand how agents actually reach systems. |
+
+## Demo
+
+(.venv) hs@Mac-mini jaffle_ai_analytics % .venv/bin/mf query --metrics revenue
+✔ Success 🦄 - query completed after 0.03 seconds
+  revenue
+---------
+   167200
+
+The differentiator in action — no setup required to *see* it work.
+
+### 1. The governed number
+
+```bash
+.venv/bin/mf query --metrics revenue
+
+
+"What was revenue by month?
+
+  Thought for 7s, called metricflow 2 times
+
+Revenue by month (from the revenue metric in the dbt semantic layer):
+
+┌───────────────────┬─────────────┐
+│       Month       │   Revenue   │
+├───────────────────┼─────────────┤
+│ 2018-01           │      49,600 │
+├───────────────────┼─────────────┤
+│ 2018-02           │      41,500 │
+├───────────────────┼─────────────┤
+│ 2018-03           │      62,200 │
+├───────────────────┼─────────────┤
+│ 2018-04           │      13,900 │
+├───────────────────┼─────────────┤
+│ 2018-05 → 2018-12 │ — (no data) │
+└───────────────────┴─────────────┘
+
+Total (Jan–Apr): 167,200
+
+
+**To capture the transcript**, run this from the repo root:
+
+```bash
+claude
+
+
+
+
 ## Architecture
 
 Raw CSVs → dbt models → semantic layer → MCP server → AI agent
